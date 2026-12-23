@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "original": {
+    "path": "original/TYO-CrJoeBlade.dms",
+    "sha256": "378db3d5cc0212085125f53fd5af3776823bf1ee0fd66c6d92f728cf0b0d52ae"
+  },
+  "title": "Joe Blade Intro",
+  "group": "The Young Ones",
+  "year": 1988,
+  "description": "1988 Amiga intro by The Young Ones, restored from the original SABB-packed executable.",
+  "topics": [
+    "amiga",
+    "demoscene",
+    "amiga-assembly",
+    "68000",
+    "retrocomputing",
+    "reverse-engineering",
+    "cracktro"
+  ]
+}

@@ -1,0 +1,37 @@
+'Joe Blade' cracked by Fenzie of The Young Ones on the 5th of March.
+
+The Young Ones sends greetings to the following great teams and persons:
+Bamiga Sector One, Lorien, Defjam, Risky Business Boys, M.E.S., Tetragon,
+SAS, Northern Lights, X-Men, TTA.
+
+The nice music you are listening to is made by Blizzard (I think!!).
+
+If you are interested to compete in our demo contest, read the following
+part carefully. First some very important rules:
+
+1. The demo must be executable from CLI. An extra plus if it is a
+   one-part crunched file.
+2. The demo must not be longer than 200K on the disk.
+3. It must work on machines with 512K and also on machines with more
+   than 512K so that everybody can see it.
+
+Now some very useful and important tips that gives many extra points
+if you follow them:
+
+1. Use real scores, not a sample, but the score must be made by you or
+   your group and not a stolen one.
+2. Really nice and cool graphics.
+3. A new amazing routine that never has been seen before.
+4. A demo that just contains a sample, a pic, a Topaz scrolltext and a
+   sprite move is totally forbidden.
+
+We are three unanimously judges and you can not appeal against our
+decisions. The results of the contest will be given out as compact disks!!
+
+Now if you still are interested then send your demo to us before the
+20 of April (please send them earlier if you can!).
+
+If you are interested call this number: [historical telephone number omitted].
+My name is Robert and I live in Sweden.
+
+Bye bye!!!!!

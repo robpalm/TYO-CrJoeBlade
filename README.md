@@ -1,138 +1,92 @@
-# Amiga Demo Template
+# Joe Blade Intro
 
-A reusable restoration workspace for Amiga demos by Mr Magoo / Fenzie
-(The Young Ones, later DefJam). Based on the working development setups of
-The Mighty Copperlist and Vortex 42 Party Demo 2.
+**The Young Ones · Fenzie · March 1988**
 
-This private template contains no historical demo binaries, graphics, music,
-Kickstart images or emulator binaries. Replace this README with the production
-README using the outline in [RESTORATION.md](RESTORATION.md).
+A restoration of the standalone Amiga intro distributed with Joe Blade. The original intro, not the commercial game, is preserved here.
 
-## Start a project
+![Refined version running in Copperline](assets/preview/refined-a500.png)
 
-1. On GitHub, use **Use this template → Create a new repository**. Choose a
-   production-specific name, e.g. `TYO-Arvika-Demo1`. Keep it private until
-   ready for publication.
-2. Clone the new repository and open its root in VS Code.
-3. Place exactly one unchanged original in `original/`.
-4. Run **Amiga: Initialize Demo** from **Tasks: Run Task**. The task creates
-   `demo.json` with the original's project-relative path and SHA-256.
-5. Run **Amiga: Analyze Original** and open `analysis/generated/report.json`.
-   Follow [RESTORATION.md](RESTORATION.md) before editing `src/main.s`.
+## History
 
-Neither task asks you to rename the original or edit VS Code settings. The
-existing build and legacy emulator presets still use their `amiga.*` settings.
+The original scroller identifies Fenzie of The Young Ones and dates the release to 5 March. [Janeway's Fenzie entry](https://janeway.exotica.org.uk/author.php?id=5806) dates the production to March 1988. Robert Palmqvist (Fenzie) confirms that Lorien created all the graphics for the intro.
 
-## Debug the original
+The scroller also announces the group's demo competition. Entries were to run from CLI on both 512 KB and expanded machines, fit within 200 KB on disk and preferably contain original music.
 
-Choose **Copperline: Debug Original** in VS Code. Its preparation task checks
-the original from `demo.json` and stages a copy at `build/run/original/demo`.
-Copperline can write to the directory it launches from, so it only sees the
-staging directory, never `original/`. If preparation fails, do not choose
-**Debug Anyway**. The existing Kickstart 1.2/ADF configuration remains separate.
+## Original and Refined
 
-This new configuration starts a HUNK executable with the A500/Kickstart 1.3
-profile and pauses at its entry. An unpacked `payload.raw` is a memory image,
-not a runnable DOS program. For Test The Sprite, set an instruction breakpoint
-at `$4D000` after entry and continue to investigate the unpacker handoff.
+- **Original**: the exact archived `original/TYO-CrJoeBlade.dms`, a SABB-packed Amiga HUNK executable despite the filename extension.
+- **Refined**: readable, relocatable Motorola 68000 source, producing `build/TYO-CrJoeBlade-2026` and a bootable ADF.
 
-## Layout
+The archive is untouched. The production's original effects, palette, font, scrolltext and music are retained; the original packing and absolute memory layout are not required by the refined build.
 
-```text
-.vscode/        Shared tasks, launch configurations and project settings
-original/       Unmodified historical executable
-analysis/       Disassembly, archival reconstruction and research notes
-assets/         Binary assets consumed by the assembler
-  preview/      PNG, WAV and optional video previews
-src/            Maintained restored assembly
-  main.s        Entry point (initially a smoke test)
-tools/          Verification and production-specific restoration scripts
-build/          Generated locally; ignored by Git
-RESTORATION.md   Restoration workflow and production README outline
-```
+## Demo structure
 
-Empty directories are retained with `.gitkeep`; remove those placeholders when
-adding real files if desired. Keep required `.bin` assets tracked in Git.
+The intro reveals a large The Young Ones logo using a randomized dissolve. A generated Copperlist produces two repeating 14-step blue and orange gradients across 190 raster lines. Below it, a 32×28 two-plane font is shifted by the Blitter at four pixels per PAL frame. The original four-channel Soundtracker replay accompanies the scroll; the left mouse button starts a 120-frame scroll-out followed by a dissolve back to AmigaDOS.
 
-## Development environment
+## Technical challenges
 
-Install vasm (`vasmm68k_mot`) and vlink on PATH. For macOS, if your tools are
-installed in `~/Developer/amiga/tools/bin`, add this to `~/.zprofile` and restart
-VS Code:
+The original unpacker expands 240 KiB to fixed Chip RAM addresses. The executable replaces the level-3 interrupt vector, writes CIA-A timer B for the dissolve and places the bitmap, Copperlist and replay in hardcoded RAM locations. The active scrolltext is at $5e50a; other surviving text fragments are not active.
 
-```sh
-export PATH="$HOME/Developer/amiga/tools/bin:$PATH"
-```
+See [restoration notes and memory map](analysis/baseline.md) for verified addresses and checksums.
 
-Use VS Code user settings (not repository settings) for machine-specific paths.
-Adjust this example to your own installation. All paths except `amiga.baseDir`
-are relative to that directory.
+## Refined implementation
 
-```jsonc
-{
-    "amiga.baseDir": "/Users/yourname/Developer/amiga",
-    "amiga.copperlineBin": "emulators/Copperline.app/Contents/MacOS/copperline",
-    "amiga.copperlineCtl": "emulators/Copperline.app/Contents/MacOS/copperline-ctl",
-    "amiga.fsUaeBin": "emulators/FS-UAE.app/Contents/MacOS/fs-uae",
-    "amiga.bootstrapRom": "firmwares/amiga-boot-a1000.rom",
-    "amiga.kickstart1.2": "firmwares/kick33180.A500",
-    "amiga.kickstart1.3": "firmwares/kick34005.A500",
-    "amiga.kickstartDisk1.2": "firmwares/kickdisks/kickstart-1.2.adf"
-}
-```
+- Graphics, Copperlist, scroller and replay use linker-relocated symbols rather than absolute RAM addresses.
+- Chip DMA memory is allocated through HUNK CHIP sections by AmigaDOS.
+- The display is acquired and restored with graphics.library, opened dynamically. The Blitter is explicitly owned, waited on and released.
+- Audio is reserved through audio.device; occupied channels are not preempted. Owned DMA, interrupt and modulation settings are restored on exit.
+- The original replay is called once per PAL frame instead of replacing the interrupt vector.
+- The original dissolve geometry is preserved with a private LFSR instead of appropriating the system CIA timer. Exact random pixels and startup duration are not claimed identical.
+- The visible scrolltext can be edited directly in `assets/scrolltext.txt`.
 
-Install the recommended Amiga Assembly extension (`prb28.amiga-assembly`) for
-the debug configuration. Use legally obtained firmware images stored outside
-this repository.
+## Graphics and assets
+
+[Logo preview](assets/preview/tyo-logo.png) · [Scroll font preview](assets/preview/scroll-font.png)
+
+The 2-plane bitmap uses a 320×186 layout. A stylized **LORIEN** signature is visible across three otherwise unusual glyph positions ($3b–$3d) in the font sheet, consistent with the confirmed credit to Lorien. The 60 glyph positions are arranged in a 10×6 sheet of 32×28 pixels. Source assets and playback use the original plane data; the PNG previews use the original colours.
+
+## Music
+
+The recovered score is a legacy 15-instrument Soundtracker song named **bluesong**, with 31 order entries and 11 patterns. The original replay has been recovered as assembler with relocatable references.
+
+- [Soundtracker module](assets/preview/bluesong.mod)
+- [Recorded playback excerpt](assets/preview/bluesong-excerpt.wav)
+
+The original text tentatively attributes the music to Blizzard (“I think!!”). Independent authorship has not been established.
 
 ## Build and run
 
-Press **Cmd+Shift+B** to build. Alternatively, from the repository root:
+The usual shared VS Code setup applies. Configure `amiga.baseDir` and the installed emulator/tool paths as for the other restorations.
 
-```sh
-mkdir -p build
-vasmm68k_mot -m68000 -Fhunk -linedebug -no-opt -o build/GROUP-Demo-2026.o src/main.s
-vlink -bamigahunk -Bstatic -kick1 -o build/GROUP-Demo-2026 build/GROUP-Demo-2026.o
-```
+- **Cmd+Shift+B** builds Refined with vasm and vlink.
+- **Amiga: ADF Refined** builds a bootable disk.
+- **Amiga: ADF Original** wraps the unchanged archive in a bootable disk.
+- Choose **Copperline / Refined / A500 / KS1.3** to run directly, or its ADF variant to boot from disk.
+- For A1000, load the Kickstart disk and swap to the demo ADF at the Workbench disk prompt.
 
-Replace the sample name with the configured refined filename. The smoke test
-returns immediately to AmigaDOS and deliberately displays nothing.
+Refined does not require the original archive, the private template repository or any unpacker at build time.
 
-### Tasks
+## Compatibility and verification
 
-| Task | Purpose |
-|---|---|
-| Amiga: Prepare | Create build directory |
-| Amiga: Assemble | Assemble main.s |
-| Amiga: Build | Assemble and link refined executable (default) |
-| Amiga: Clean | Remove refined executable and object file; does not remove ADFs |
-| Amiga: ADF Original | Create bootable ADF from original using copperline-ctl |
-| Amiga: ADF Refined | Build and create bootable ADF |
+| Configuration | Result |
+| --- | --- |
+| A500, Kickstart 1.3, PAL, 512 KB Chip | ADF logo/scroll and music verified; direct launch returns to AmigaDOS |
+| A1000, Kickstart 1.2, PAL, 512 KB Chip | ADF logo/scroll and music verified; left click returns to DOS 1.2 |
+| Later Kickstarts or physical hardware | Not yet tested |
 
-### Launch configurations
+The steady logo matches the original screenshot pixel-for-pixel, and aligned audio windows correlate very closely. The initial dissolve pattern and sample phase need not be identical. See [analysis/baseline.md](analysis/baseline.md).
 
-| Emulator | Version | Machine | Method |
-|---|---|---|---|
-| FS-UAE | Original | A1000 KS1.2 | Executable as virtual floppy |
-| FS-UAE | Refined | A1000 KS1.2 | Executable as virtual floppy |
-| FS-UAE | Refined | A500 KS1.3 | Executable as virtual floppy |
-| Copperline | Original | A1000 KS1.2 | Bootable ADF |
-| Copperline | Refined | A1000 KS1.2 | Bootable ADF |
-| Copperline | Refined | A500 KS1.3 | Direct --run |
-| Copperline | Refined | A500 KS1.3 | Bootable ADF |
-| Copperline | Refined | A500 KS1.3 | Amiga Assembly debugger |
+## Scrolltext
 
-For A1000 Copperline launches, boot Kickstart from its disk and switch to the
-demo ADF when needed. The original configurations need an actual original file.
-Use ADF boot as a compatibility baseline; direct launch may leave different
-hardware state. See [Copperline issue #1155](https://github.com/CopperlineHQ/Copperline/issues/1155).
+The historical text announces the Joe Blade release and The Young Ones' demo contest. A formatted reading copy is available in [docs/original-scrolltext.txt](docs/original-scrolltext.txt). The edit-friendly build text is [assets/scrolltext.txt](assets/scrolltext.txt) (the original uppercase font encoding); the reading copy omits the historical telephone number.
 
-The tasks, launch and extension configurations are copied unchanged from both
-existing restoration projects. Test compatibility per production; old demos
-may depend on particular machines, Kickstart versions or memory layouts.
+## Credits
 
-## Publication
+- **Code and text:** Fenzie (Robert Palmqvist), The Young Ones.
+- **Graphics:** Lorien (all graphics, including the logo and scroll font), confirmed by Fenzie.
+- **Music:** `bluesong`, tentatively attributed to Blizzard in the original scroller.
+- Thanks to the contemporary Amiga scene and everyone who preserved the original binary.
 
-Keep generated build outputs, ROMs and machine-local configuration out of Git.
-Review rights to third-party music, graphics and code before making a repository
-public. No blanket licence is included: choose appropriate terms per production.
+## Preservation
+
+The original archive remains unchanged (74,044 bytes; SHA-256 `378db3d5cc0212085125f53fd5af3776823bf1ee0fd66c6d92f728cf0b0d52ae`). This repository documents the intro and its restoration, not the associated commercial game. Original graphics, music and other historical material remain credited to their respective creators.
